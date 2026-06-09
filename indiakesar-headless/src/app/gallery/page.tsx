@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
 import AnimatePage from "@/components/AnimatePage";
 import { GALLERY_ITEMS } from "@/lib/data";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -58,25 +57,7 @@ export default function Gallery() {
     ? galleryItems
     : galleryItems.filter((item) => item.category === activeCategory);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.08
-      }
-    }
-  };
 
-  const cardVariants = {
-    hidden: { opacity: 0, scale: 0.95, y: 15 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] as const }
-    }
-  };
 
   return (
     <AnimatePage>
@@ -131,48 +112,40 @@ export default function Gallery() {
           </div>
         ) : (
           /* Grid Layout of photos with staggered animation */
-          <motion.div 
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
+          <div 
             key={activeCategory} // Triggers animation on filter change
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in-up"
           >
-            <AnimatePresence mode="popLayout">
-              {filteredItems.map((item) => (
-                <motion.div
-                  layout
-                  key={item.id}
-                  variants={cardVariants}
-                  exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.3 } }}
-                  onClick={() => setSelectedItem(item)}
-                  className="bg-white/70 backdrop-blur-md border border-stone-200/80 hover:border-[#d97706]/40 hover:scale-[1.02] transition-all duration-350 p-3 relative overflow-hidden group cursor-pointer shadow-xl shadow-stone-100/30 hover:shadow-2xl"
-                >
-                  <div className="aspect-4/3 bg-stone-50 border border-stone-100 relative overflow-hidden">
-                    <Image
-                      src={item.image}
-                      alt={item.title}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      unoptimized
-                    />
-                    
-                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-950/20 to-transparent z-10 opacity-70 group-hover:opacity-85 transition-opacity" />
-                    
-                    {/* Text overlay details */}
-                    <div className="absolute bottom-4 left-4 right-4 z-20 space-y-1 transform group-hover:translate-y-[-2px] transition-transform duration-300">
-                      <span className="text-[#d97706] text-[9px] uppercase tracking-widest font-mono font-bold">
-                        {item.category}
-                      </span>
-                      <h3 className="font-serif text-sm font-bold text-white tracking-wide leading-snug uppercase">
-                        {item.title}
-                      </h3>
-                    </div>
+            {filteredItems.map((item) => (
+              <div
+                key={item.id}
+                onClick={() => setSelectedItem(item)}
+                className="bg-white/70 backdrop-blur-md border border-stone-200/80 hover:border-[#d97706]/40 hover:scale-[1.02] transition-all duration-350 p-3 relative overflow-hidden group cursor-pointer shadow-xl shadow-stone-100/30 hover:shadow-2xl"
+              >
+                <div className="aspect-4/3 bg-stone-50 border border-stone-100 relative overflow-hidden">
+                  <Image
+                    src={item.image}
+                    alt={item.title}
+                    fill
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    unoptimized
+                  />
+                  
+                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-950/20 to-transparent z-10 opacity-70 group-hover:opacity-85 transition-opacity" />
+                  
+                  {/* Text overlay details */}
+                  <div className="absolute bottom-4 left-4 right-4 z-20 space-y-1 transform group-hover:translate-y-[-2px] transition-transform duration-300">
+                    <span className="text-[#d97706] text-[9px] uppercase tracking-widest font-mono font-bold">
+                      {item.category}
+                    </span>
+                    <h3 className="font-serif text-sm font-bold text-white tracking-wide leading-snug uppercase">
+                      {item.title}
+                    </h3>
                   </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
+                </div>
+              </div>
+            ))}
+          </div>
         )}
 
         {/* Detailed Image Viewer dialog */}

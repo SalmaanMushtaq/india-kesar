@@ -1,29 +1,11 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
 import AnimatePage from "@/components/AnimatePage";
 import { Award, ShieldCheck, Heart } from "lucide-react";
 
 export default function About() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-      },
-    },
-  };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const },
-    },
-  };
 
   return (
     <AnimatePage>
@@ -47,17 +29,9 @@ export default function About() {
 
       <div className="container mx-auto px-4 md:px-8 max-w-4xl space-y-16 mt-16">
         {/* Main Heritage Text blocks with staggered entrance */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start"
-        >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Text block */}
-          <motion.div
-            variants={itemVariants}
-            className="lg:col-span-7 space-y-6 text-stone-600 text-xs md:text-sm leading-relaxed font-light font-sans"
-          >
+          <div className="lg:col-span-7 space-y-6 text-stone-600 text-xs md:text-sm leading-relaxed font-light font-sans animate-fade-in-up animate-delay-100">
             <h3 className="font-serif text-xl font-semibold text-[#5c2e91] tracking-wide leading-snug uppercase">
               6th-Generation Passion & Integrity in Saffron
             </h3>
@@ -70,13 +44,10 @@ export default function About() {
             <p>
               By dealing directly with consumers and excluding intermediaries, we ensure full batch tracking, authentic GI-tag support, and complete moisture protection, delivering fresh saffron threads right from the farm to your doorstep.
             </p>
-          </motion.div>
+          </div>
 
           {/* Saffron standards card - Refined with premium glassmorphism */}
-          <motion.div
-            variants={itemVariants}
-            className="lg:col-span-5 bg-white/75 backdrop-blur-md border border-stone-200/80 p-6 space-y-6 shadow-xl shadow-stone-100/40 hover:border-[#d97706]/40 transition-all duration-300"
-          >
+          <div className="lg:col-span-5 bg-white/75 backdrop-blur-md border border-stone-200/80 p-6 space-y-6 shadow-xl shadow-stone-100/40 hover:border-[#d97706]/40 transition-all duration-300 animate-fade-in-up animate-delay-200">
             <h4 className="font-serif text-sm font-bold text-stone-900 tracking-wider uppercase border-b border-stone-100 pb-3">
               Saffron Standards
             </h4>
@@ -111,8 +82,8 @@ export default function About() {
                 </div>
               </li>
             </ul>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
     </AnimatePage>
   );

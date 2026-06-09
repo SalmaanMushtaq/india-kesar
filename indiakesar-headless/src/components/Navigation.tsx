@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { usePathname } from "next/navigation";
 import { ShoppingBag, Menu, X, Trash2, Plus, Minus, ShieldCheck, ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import { useCart } from "./CartContext";

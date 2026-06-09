@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
 import AnimatePage from "@/components/AnimatePage";
 import { BLOG_POSTS } from "@/lib/data";
 import { Button } from "@/components/ui/button";
@@ -11,24 +10,7 @@ import { ArrowRight, Calendar, User, Clock, ArrowLeft } from "lucide-react";
 export default function Blog() {
   const [selectedPost, setSelectedPost] = useState<typeof BLOG_POSTS[0] | null>(null);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.12
-      }
-    }
-  };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const }
-    }
-  };
 
   return (
     <AnimatePage>
@@ -52,19 +34,12 @@ export default function Blog() {
 
       <div className="container mx-auto px-4 md:px-8 max-w-3xl">
         
-        {/* View Transitions Pane using AnimatePresence */}
-        <AnimatePresence mode="wait">
-          {selectedPost ? (
+        {selectedPost ? (
             /* ======================================================== */
             /* A. SINGLE POST READER VIEW */
             /* ======================================================== */
-            <motion.article 
-              key="post-reader"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="space-y-8 font-sans"
+            <article 
+              className="space-y-8 font-sans animate-fade-in-up"
             >
               <Button
                 onClick={() => setSelectedPost(null)}
@@ -117,29 +92,20 @@ export default function Blog() {
                   <p key={idx}>{para}</p>
                 ))}
               </div>
-            </motion.article>
+            </article>
           ) : (
             /* ======================================================== */
             /* B. BLOGS LIST VIEW (With Staggered Entries) */
             /* ======================================================== */
-            <motion.div 
-              key="posts-list"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="space-y-8"
+            <div 
+              className="space-y-8 animate-fade-in-up"
             >
-              <motion.div 
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
+              <div 
                 className="space-y-6"
               >
                 {BLOG_POSTS.map((post) => (
-                  <motion.div
+                  <div
                     key={post.id}
-                    variants={itemVariants}
                     className="bg-white/70 backdrop-blur-md border border-stone-200/80 p-6 flex flex-col md:flex-row gap-6 items-center justify-between group hover:border-[#d97706]/40 hover:scale-[1.01] transition-all duration-300 shadow-xl shadow-stone-100/40 w-full"
                   >
                     <div className="flex flex-col md:flex-row gap-6 items-start flex-1 w-full">
@@ -180,12 +146,11 @@ export default function Blog() {
                       Read Article
                       <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                     </Button>
-                  </motion.div>
+                  </div>
                 ))}
-              </motion.div>
-            </motion.div>
+              </div>
+            </div>
           )}
-        </AnimatePresence>
 
       </div>
     </AnimatePage>

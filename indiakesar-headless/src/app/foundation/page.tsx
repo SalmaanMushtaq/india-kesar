@@ -1,29 +1,11 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
 import AnimatePage from "@/components/AnimatePage";
 import { Heart, Compass, Shield } from "lucide-react";
 
 export default function Foundation() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.12,
-      },
-    },
-  };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const },
-    },
-  };
 
   return (
     <AnimatePage>
@@ -47,17 +29,9 @@ export default function Foundation() {
 
       <div className="container mx-auto px-4 md:px-8 max-w-4xl space-y-16 mt-16">
         {/* Core Foundation message with staggered cards */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start"
-        >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
           {/* Text narrative */}
-          <motion.div
-            variants={itemVariants}
-            className="space-y-6 text-stone-600 text-xs md:text-sm leading-relaxed font-light font-sans"
-          >
+          <div className="space-y-6 text-stone-600 text-xs md:text-sm leading-relaxed font-light font-sans animate-fade-in-up animate-delay-100">
             <h3 className="font-serif text-xl font-semibold text-[#5c2e91] tracking-wide leading-snug uppercase">
               Nurturing the Saffron Farming Community
             </h3>
@@ -70,13 +44,10 @@ export default function Foundation() {
             <p>
               A percentage of every retail and wholesale transaction on our platform directly funds the foundation's initiatives, ensuring the century-old legacy of Kashmiri saffron continues to thrive for future generations.
             </p>
-          </motion.div>
+          </div>
 
           {/* Welfare columns - Refined with premium glassmorphism */}
-          <motion.div
-            variants={containerVariants}
-            className="grid grid-cols-1 gap-4"
-          >
+          <div className="grid grid-cols-1 gap-4 animate-fade-in-up animate-delay-200">
             {[
               {
                 icon: <Heart className="h-5 w-5 text-[#d97706] animate-pulse" />,
@@ -94,9 +65,8 @@ export default function Foundation() {
                 desc: "Preventing modern chemical runoffs to maintain the natural organic lacustrine clay profiles of Pampore plateaus.",
               },
             ].map((item, idx) => (
-              <motion.div
+              <div
                 key={idx}
-                variants={itemVariants}
                 className="p-5 bg-white/70 backdrop-blur-md border border-stone-200/80 flex gap-4 shadow-xl shadow-stone-100/40 hover:border-[#d97706]/40 transition-all duration-300 group"
               >
                 <div className="h-10 w-10 bg-[#d97706]/10 border border-[#d97706]/20 rounded-full flex items-center justify-center text-[#d97706] shrink-0 group-hover:scale-105 transition-transform">
@@ -106,10 +76,10 @@ export default function Foundation() {
                   <h4 className="font-bold text-stone-900 uppercase tracking-wide">{item.title}</h4>
                   <p className="text-stone-500 leading-relaxed font-light">{item.desc}</p>
                 </div>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
     </AnimatePage>
   );

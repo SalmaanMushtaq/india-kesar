@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ArrowLeft, Clock, ShieldCheck, Globe } from "lucide-react";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { Button } from "@/components/ui/button";
 
 export default function ShippingPolicy() {

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import AnimatePage from "@/components/AnimatePage";
 import { Mail, MapPin, ShieldCheck, MessageSquare, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -65,24 +64,7 @@ export default function Contact() {
     }, 1200);
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15
-      }
-    }
-  };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const }
-    }
-  };
 
   return (
     <AnimatePage>
@@ -106,16 +88,11 @@ export default function Contact() {
 
       <div className="container mx-auto px-4 md:px-8 max-w-4xl pb-16">
         {/* Staggered entrance animations */}
-        <motion.div 
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="space-y-12"
-        >
+        <div className="space-y-12 animate-fade-in-up">
           {/* Grid structure */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
             {/* Left Column: Office Details */}
-            <motion.div variants={itemVariants} className="space-y-8">
+            <div className="space-y-8 animate-fade-in-up animate-delay-100">
             <div className="space-y-4">
               <h3 className="font-serif text-xl font-bold text-stone-900 tracking-wide uppercase">
                 Heritage Offices
@@ -170,24 +147,14 @@ export default function Contact() {
                 </div>
               </div>
             </div>
-          </motion.div>
+            </div>
 
-          {/* Right Column: Form with interactive submit states */}
-          <motion.div 
-            variants={itemVariants} 
-            className="bg-white/80 backdrop-blur-md border border-stone-200/80 p-8 shadow-xl shadow-stone-100/40 relative overflow-hidden"
-          >
-            <div className="absolute top-0 right-0 w-24 h-24 bg-[#d97706]/5 blur-2xl rounded-full pointer-events-none" />
-            
-            <AnimatePresence mode="wait">
+            {/* Right Column: Form with interactive submit states */}
+            <div className="bg-white/80 backdrop-blur-md border border-stone-200/80 p-8 shadow-xl shadow-stone-100/40 relative overflow-hidden animate-fade-in-up animate-delay-150">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-[#d97706]/5 blur-2xl rounded-full pointer-events-none" />
+              
               {form.submitted ? (
-                <motion.div 
-                  key="success-form"
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ type: "spring", stiffness: 100, damping: 15 }}
-                  className="h-64 flex flex-col items-center justify-center text-center p-6 space-y-4 border border-[#d97706]/10 bg-[#d97706]/5"
-                >
+                <div className="h-64 flex flex-col items-center justify-center text-center p-6 space-y-4 border border-[#d97706]/10 bg-[#d97706]/5 animate-fade-in-up">
                   <ShieldCheck className="h-12 w-12 text-[#d97706] animate-bounce" />
                   <div>
                     <h4 className="font-serif text-lg font-bold text-stone-900 uppercase tracking-wider">Message Received</h4>
@@ -195,7 +162,7 @@ export default function Contact() {
                       Thank you for contacting India Kesar Company. An export representative will review your message and reach out shortly via email.
                     </p>
                   </div>
-                </motion.div>
+                </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="space-y-4 text-xs font-sans">
                   <div className="flex items-center gap-2 text-[#5c2e91] mb-6 border-b border-stone-100 pb-3">
@@ -291,15 +258,11 @@ export default function Contact() {
                   </Button>
                 </form>
               )}
-            </AnimatePresence>
-          </motion.div>
+            </div>
           </div>
 
           {/* Pampore Address Map (Full Width Below Address & Form) */}
-          <motion.div 
-            variants={itemVariants}
-            className="overflow-hidden border border-stone-200/80 bg-white/70 backdrop-blur-md shadow-xl shadow-stone-100/30 hover:border-[#d97706]/40 transition-all duration-300 group"
-          >
+          <div className="overflow-hidden border border-stone-200/80 bg-white/70 backdrop-blur-md shadow-xl shadow-stone-100/30 hover:border-[#d97706]/40 transition-all duration-300 group animate-fade-in-up animate-delay-200">
             <div className="p-4 border-b border-stone-100/80 bg-stone-50/50 flex items-center justify-between">
               <span className="font-serif text-xs font-bold text-stone-800 tracking-wider uppercase">Pampore Address Location</span>
               <span className="text-[10px] text-[#d97706] font-bold uppercase tracking-widest font-mono">Namlabal, Pampore, Jammu & Kashmir 192121</span>
@@ -316,8 +279,8 @@ export default function Contact() {
                 className="grayscale hover:grayscale-0 transition-all duration-500"
               />
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
     </AnimatePage>
   );

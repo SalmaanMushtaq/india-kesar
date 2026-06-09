@@ -2,9 +2,8 @@
 
 import Image from "next/image";
 import React from "react";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { ArrowRight, Sparkles, Award, ShieldCheck, Check, CreditCard } from "lucide-react";
-import { motion } from "framer-motion";
 import AnimatePage from "@/components/AnimatePage";
 import { PRODUCTS } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
@@ -37,26 +36,7 @@ export default function Home() {
     });
   };
 
-  // Staggered motion variants for children fade-in
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.1
-      }
-    }
-  };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 25 },
-    visible: { 
-      opacity: 1, 
-      y: 0, 
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const } 
-    }
-  };
 
   return (
     <AnimatePage>
@@ -75,24 +55,18 @@ export default function Home() {
 
             <div className="container mx-auto px-6 md:px-12 relative z-10 text-center max-w-4xl">
               
-              <motion.div
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
-                className="space-y-8"
-              >
+              <div className="space-y-8 animate-fade-in-up">
                 
                 {/* Stamp Tag */}
-                <motion.div 
-                  variants={itemVariants}
+                <div 
                   className="inline-flex items-center gap-1.5 px-4.5 py-1.5 bg-white/70 backdrop-blur border border-[#d97706]/20 shadow-sm text-[#5c2e91] text-[9px] md:text-[10px] font-bold uppercase tracking-[0.25em] rounded-full mx-auto"
                 >
                   <Sparkles className="h-3 w-3 text-[#d97706] animate-pulse" />
                   The Royal Saffron Heritage
-                </motion.div>
+                </div>
 
                 {/* Main Luxury Header */}
-                <motion.div variants={itemVariants} className="space-y-4">
+                <div className="space-y-4 animate-fade-in-up animate-delay-100">
                   <h1 className="font-serif text-5xl sm:text-7xl md:text-8xl font-black text-stone-900 leading-none uppercase tracking-[0.12em] drop-shadow-sm select-none">
                     INDIA KESAR
                   </h1>
@@ -104,27 +78,26 @@ export default function Home() {
                     </p>
                     <span className="h-[1px] w-8 bg-gradient-to-l from-transparent to-[#d97706]" />
                   </div>
-                </motion.div>
+                </div>
 
                 {/* Subtitle intro */}
-                <motion.p 
-                  variants={itemVariants}
-                  className="text-stone-600 text-sm md:text-base max-w-xl mx-auto leading-relaxed font-light font-sans"
+                <p 
+                  className="text-stone-600 text-sm md:text-base max-w-xl mx-auto leading-relaxed font-light font-sans animate-fade-in-up animate-delay-200"
                 >
                   Nourished by the unique limestone plateau soils of Pampore, Jammu & Kashmir. Hand-harvested during late autumn dawn, our saffron delivers grade-I certified crocin value, aroma, and natural culinary coloring.
-                </motion.p>
+                </p>
 
                 {/* Call to action button */}
-                <motion.div variants={itemVariants} className="pt-2">
+                <div className="pt-2 animate-fade-in-up animate-delay-300">
                   <Button
                     asChild
                     className="bg-[#5c2e91] hover:bg-[#4a154b] text-white font-bold uppercase tracking-widest text-[10px] px-10 py-6 rounded-none cursor-pointer transition-all duration-300 hover:scale-[1.03] shadow-md shadow-[#5c2e91]/10"
                   >
                     <Link href="#products-showcase">Shop Saffron</Link>
                   </Button>
-                </motion.div>
+                </div>
 
-              </motion.div>
+              </div>
 
             </div>
           </section>
@@ -173,12 +146,8 @@ export default function Home() {
             <div className="container mx-auto px-4 sm:px-6 md:px-12 max-w-4xl">
               
               {/* Scroll reveal container */}
-              <motion.div 
-                initial={{ opacity: 0, y: 35 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start"
+              <div 
+                className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start scroll-animate"
               >
                 
                 {/* Left Columns - Generations numbers */}
@@ -244,7 +213,7 @@ export default function Home() {
                   </div>
                 </div>
 
-              </motion.div>
+              </div>
 
             </div>
           </section>
@@ -269,12 +238,8 @@ export default function Home() {
 
             <div className="container mx-auto px-6 md:px-12 relative z-10 text-center max-w-4xl space-y-8">
               
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.8 }}
-                className="space-y-6"
+              <div
+                className="space-y-6 scroll-animate"
               >
                 {/* Micro badge */}
                 <div className="inline-flex items-center gap-1.5 px-4 py-1 bg-white/[0.06] border border-white/15 text-[#f8e8c8] text-[9px] font-bold uppercase tracking-[0.3em] rounded-full mx-auto backdrop-blur-sm">
@@ -303,7 +268,7 @@ export default function Home() {
                     </Link>
                   </Button>
                 </div>
-              </motion.div>
+              </div>
 
             </div>
           </section>

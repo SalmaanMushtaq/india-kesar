@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import AnimatePage from "@/components/AnimatePage";
 import { PRODUCTS } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
@@ -55,18 +54,7 @@ export default function ProductsCatalog() {
     });
   };
 
-  const cardVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: (idx: number) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.8,
-        delay: idx * 0.15,
-        ease: [0.16, 1, 0.3, 1] as const,
-      },
-    }),
-  };
+
 
   return (
     <AnimatePage>
@@ -97,17 +85,15 @@ export default function ProductsCatalog() {
             </span>
           </div>
         ) : (
-          /* Catalog products container */
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto mb-24">
-            {products.map((product, idx) => (
-              <motion.div
-                key={product.id}
-                custom={idx}
-                initial="hidden"
-                animate="visible"
-                variants={cardVariants}
-              >
-                <Card className="bg-white/80 backdrop-blur-md border border-stone-200/80 rounded-none flex flex-col justify-between overflow-hidden shadow-xl shadow-stone-100/40 hover:shadow-2xl hover:scale-[1.01] hover:border-[#d97706]/40 transition-all duration-300 relative group h-full">
+            {products.map((product, idx) => {
+              const delays = ["", "animate-delay-100", "animate-delay-200", "animate-delay-300"];
+              return (
+                <div
+                  key={product.id}
+                  className={`animate-fade-in-up ${delays[idx % delays.length]}`}
+                >
+                  <Card className="bg-white/80 backdrop-blur-md border border-stone-200/80 rounded-none flex flex-col justify-between overflow-hidden shadow-xl shadow-stone-100/40 hover:shadow-2xl hover:scale-[1.01] hover:border-[#d97706]/40 transition-all duration-300 relative group h-full">
                   {/* Diagonal Discount Ribbon */}
                   <div className="absolute top-0 right-0 bg-[#e11d48] text-white text-[8px] font-black px-8 py-1 rotate-45 translate-x-5 translate-y-3 uppercase tracking-widest shadow-sm z-30 select-none">
                     Discount
@@ -172,8 +158,9 @@ export default function ProductsCatalog() {
                     </Button>
                   </div>
                 </Card>
-              </motion.div>
-            ))}
+              </div>
+            );
+          })}
           </div>
         )}
       </div>

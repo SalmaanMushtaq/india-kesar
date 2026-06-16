@@ -63,7 +63,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       );
       if (existingIndex > -1) {
         const updated = [...prev];
-        updated[existingIndex].quantity += 1;
+        updated[existingIndex] = {
+          ...updated[existingIndex],
+          quantity: updated[existingIndex].quantity + 1
+        };
         return updated;
       }
       return [...prev, { ...newItem, quantity: 1 }];

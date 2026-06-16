@@ -8,6 +8,7 @@ import { GALLERY_ITEMS } from "@/lib/data";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { CinematicCarousel } from "@/components/CinematicCarousel";
 import { Loader2 } from "lucide-react";
+import { api } from "@/lib/api";
 
 const carouselImages = [
   { src: "/saffron1.jpg", alt: "Kashmiri Saffron Fields in Pampore under Sunlight" },
@@ -27,11 +28,14 @@ export default function Gallery() {
 
   const categories = ["All", "Fields", "Harvesting", "Processing"];
 
+  console.log("Gallery Items:", galleryItems);
+
   useEffect(() => {
     async function loadGallery() {
       try {
-        const res = await fetch("/api/gallery");
+        const res = await api.get("/api/gallery");
         const data = await res.json();
+        console.log("API Gallery Response:", data);
         if (res.ok && data.success && data.gallery && data.gallery.length > 0) {
           const mapped = data.gallery.map((g: any) => ({
             id: String(g.id),
@@ -41,8 +45,6 @@ export default function Gallery() {
             description: g.description
           }));
           setGalleryItems(mapped);
-        } else {
-          setGalleryItems(GALLERY_ITEMS);
         }
       } catch (err) {
         console.error("Failed to load gallery items from API:", err);
@@ -99,7 +101,7 @@ export default function Gallery() {
       </section>
 
       <div className="container mx-auto px-4 md:px-8">
-        
+
         {/* Cinematic Widescreen Header Slider */}
         <div className="max-w-5xl mx-auto mb-16">
           <CinematicCarousel images={carouselImages} />
@@ -111,11 +113,10 @@ export default function Gallery() {
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`relative px-5 py-2.5 text-xs font-bold tracking-wider uppercase border transition-all duration-300 rounded-none cursor-pointer overflow-hidden ${
-                activeCategory === cat
-                  ? "bg-[#5c2e91] border-[#5c2e91] text-white shadow-md shadow-[#5c2e91]/10 scale-[1.02]"
-                  : "border-stone-200 bg-white text-stone-500 hover:border-stone-300 hover:text-stone-800"
-              }`}
+              className={`relative px-5 py-2.5 text-xs font-bold tracking-wider uppercase border transition-all duration-300 rounded-none cursor-pointer overflow-hidden ${activeCategory === cat
+                ? "bg-[#5c2e91] border-[#5c2e91] text-white shadow-md shadow-[#5c2e91]/10 scale-[1.02]"
+                : "border-stone-200 bg-white text-stone-500 hover:border-stone-300 hover:text-stone-800"
+                }`}
             >
               {cat}
             </button>
@@ -131,7 +132,7 @@ export default function Gallery() {
           </div>
         ) : (
           /* Grid Layout of photos with staggered animation */
-          <motion.div 
+          <motion.div
             variants={containerVariants}
             initial="hidden"
             animate="visible"
@@ -150,15 +151,15 @@ export default function Gallery() {
                 >
                   <div className="aspect-4/3 bg-stone-50 border border-stone-100 relative overflow-hidden">
                     <Image
-                      src={item.image}
+                      src={item.image.startsWith('http') ? item.image : `http://127.0.0.1:8000/storage${item.image}`}
                       alt={item.title}
                       fill
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                       unoptimized
                     />
-                    
+
                     <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-950/20 to-transparent z-10 opacity-70 group-hover:opacity-85 transition-opacity" />
-                    
+
                     {/* Text overlay details */}
                     <div className="absolute bottom-4 left-4 right-4 z-20 space-y-1 transform group-hover:translate-y-[-2px] transition-transform duration-300">
                       <span className="text-[#d97706] text-[9px] uppercase tracking-widest font-mono font-bold">

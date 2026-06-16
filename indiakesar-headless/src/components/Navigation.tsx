@@ -82,9 +82,9 @@ export default function Navigation() {
       return;
     }
     setFormErrors({});
-    
+
     setIsProcessing(true);
-    
+
     try {
       const resScript = await loadRazorpay();
       if (!resScript) {
@@ -98,13 +98,14 @@ export default function Navigation() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           cartItems: cart.map(item => ({
-            id: item.id,
-            price: item.price,
+            slug: item.slug,
             quantity: item.quantity
           })),
           customerName: shippingName,
-          shippingAddress: `${shippingAddress} (Phone: ${shippingPhone})`
-        })
+          customerEmail: shippingEmail,
+          customerPhone: shippingPhone,
+          shippingAddress: shippingAddress,
+        }),
       });
 
       const data = await res.json();
@@ -115,13 +116,32 @@ export default function Navigation() {
       }
 
       const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_your_key_id",
+        key: "rzp_test_T1nj0lsWMkxWzi",
         amount: data.amount,
         currency: data.currency,
         name: "India Kesar Company",
         description: cart.map(i => `${i.name} x${i.quantity}`).join(", "),
         order_id: data.orderId,
-        handler: function (response: any) {
+        handler: async function (response: any) {
+          try {
+            await fetch('http://127.0.0.1:8000/api/checkout/confirm', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                customerName: shippingName,
+                customerEmail: shippingEmail,
+                customerPhone: shippingPhone,
+                shippingAddress: shippingAddress,
+                cartSummary: cart.map(i => `${i.name} x${i.quantity}`).join(', '),
+                amountPaid: data.amount / 100,
+              })
+            });
+          } catch (err) {
+            console.error('Order save failed:', err);
+          }
           setLastOrderId(data.orderId);
           setCheckoutStep("success");
           clearCart();
@@ -177,14 +197,13 @@ export default function Navigation() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-white/95 backdrop-blur-md border-b border-stone-200 py-3 shadow-md shadow-stone-100"
-          : "bg-white py-5 border-b border-stone-100"
-      }`}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled
+        ? "bg-white/95 backdrop-blur-md border-b border-stone-200 py-3 shadow-md shadow-stone-100"
+        : "bg-white py-5 border-b border-stone-100"
+        }`}
     >
       <div className="container mx-auto px-4 md:px-8 flex items-center justify-between">
-        
+
         {/* Branding Logo with round stamp layout */}
         <Link href="/" className="flex items-center gap-3 group">
           {/* Logo seal image rendering */}
@@ -215,9 +234,8 @@ export default function Navigation() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`text-[11px] md:text-xs tracking-wider uppercase font-semibold transition-all relative py-1 hover:text-[#5c2e91] ${
-                  isActive ? "text-[#5c2e91]" : "text-stone-500 hover:text-stone-900"
-                }`}
+                className={`text-[11px] md:text-xs tracking-wider uppercase font-semibold transition-all relative py-1 hover:text-[#5c2e91] ${isActive ? "text-[#5c2e91]" : "text-stone-500 hover:text-stone-900"
+                  }`}
               >
                 {link.label}
                 {isActive && (
@@ -247,7 +265,7 @@ export default function Navigation() {
               </Button>
             </SheetTrigger>
             <SheetContent className="w-full sm:max-w-md bg-white border-l border-stone-200 text-stone-800 flex flex-col h-full p-0">
-              
+
               {/* Conditional sheet header based on checkout step */}
               <SheetHeader className="p-6 border-b border-stone-100">
                 {checkoutStep === "cart" && (
@@ -264,7 +282,7 @@ export default function Navigation() {
                 {checkoutStep === "shipping" && (
                   <>
                     <div className="flex items-center gap-2">
-                      <button 
+                      <button
                         onClick={() => setCheckoutStep("cart")}
                         className="text-stone-500 hover:text-stone-800 mr-1 p-1 hover:bg-stone-50 rounded"
                       >
@@ -294,7 +312,7 @@ export default function Navigation() {
 
               {/* Conditional sheet content */}
               <div className="flex-1 overflow-y-auto p-6 space-y-6">
-                
+
                 {/* A. CART VIEW */}
                 {checkoutStep === "cart" && (
                   cart.length === 0 ? (
@@ -321,10 +339,11 @@ export default function Navigation() {
                         key={`${item.id}-${item.optionName}`}
                         className="flex gap-4 pb-6 border-b border-stone-100"
                       >
-                        <div className="h-16 w-16 bg-stone-50 border border-stone-100 p-2 flex items-center justify-center shrink-0">
-                          <div className="w-full h-full bg-[#d97706]/5 border border-[#d97706]/10 rounded flex items-center justify-center font-serif text-[9px] text-[#d97706] text-center font-bold px-1 uppercase">
-                            Kesar
-                          </div>
+                        <div className="h-16 w-16 bg-stone-50 border border-stone-100 shrink-0 overflow-hidden">
+                          {item.image
+                            ? <img src={item.image} alt={item.name} className="object-cover h-full w-full" />
+                            : <div className="w-full h-full flex items-center justify-center font-serif text-[9px] text-[#d97706] font-bold">Kesar</div>
+                          }
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="text-xs font-semibold tracking-wide text-stone-800 truncate">
@@ -379,7 +398,7 @@ export default function Navigation() {
                         type="text"
                         required
                         value={shippingName}
-                        onChange={(e) => { setShippingName(e.target.value); if(formErrors.name) setFormErrors(prev => ({...prev, name: undefined})); }}
+                        onChange={(e) => { setShippingName(e.target.value); if (formErrors.name) setFormErrors(prev => ({ ...prev, name: undefined })); }}
                         className={`w-full bg-stone-50/50 border ${formErrors.name ? 'border-rose-400 focus:border-rose-500' : 'border-stone-200 focus:border-[#d97706]'} focus:ring-1 outline-none text-stone-800 px-4 py-3 text-xs transition-all duration-200`}
                         placeholder="e.g. Ramesh Kumar"
                       />
@@ -387,14 +406,14 @@ export default function Navigation() {
                         <p className="text-rose-500 text-[10px] mt-1 font-medium">{formErrors.name}</p>
                       )}
                     </div>
-                    
+
                     <div>
                       <label className="text-[9px] text-stone-500 uppercase tracking-widest block font-bold mb-1.5">Email Address</label>
                       <input
                         type="email"
                         required
                         value={shippingEmail}
-                        onChange={(e) => { setShippingEmail(e.target.value); if(formErrors.email) setFormErrors(prev => ({...prev, email: undefined})); }}
+                        onChange={(e) => { setShippingEmail(e.target.value); if (formErrors.email) setFormErrors(prev => ({ ...prev, email: undefined })); }}
                         className={`w-full bg-stone-50/50 border ${formErrors.email ? 'border-rose-400 focus:border-rose-500' : 'border-stone-200 focus:border-[#d97706]'} focus:ring-1 outline-none text-stone-800 px-4 py-3 text-xs transition-all duration-200`}
                         placeholder="name@mail.com"
                       />
@@ -409,7 +428,7 @@ export default function Navigation() {
                         type="tel"
                         required
                         value={shippingPhone}
-                        onChange={(e) => { setShippingPhone(e.target.value); if(formErrors.phone) setFormErrors(prev => ({...prev, phone: undefined})); }}
+                        onChange={(e) => { setShippingPhone(e.target.value); if (formErrors.phone) setFormErrors(prev => ({ ...prev, phone: undefined })); }}
                         className={`w-full bg-stone-50/50 border ${formErrors.phone ? 'border-rose-400 focus:border-rose-500' : 'border-stone-200 focus:border-[#d97706]'} focus:ring-1 outline-none text-stone-800 px-4 py-3 text-xs transition-all duration-200`}
                         placeholder="+91 98765 43210"
                       />
@@ -424,7 +443,7 @@ export default function Navigation() {
                         rows={4}
                         required
                         value={shippingAddress}
-                        onChange={(e) => { setShippingAddress(e.target.value); if(formErrors.address) setFormErrors(prev => ({...prev, address: undefined})); }}
+                        onChange={(e) => { setShippingAddress(e.target.value); if (formErrors.address) setFormErrors(prev => ({ ...prev, address: undefined })); }}
                         className={`w-full bg-stone-50/50 border ${formErrors.address ? 'border-rose-400 focus:border-rose-500' : 'border-stone-200 focus:border-[#d97706]'} focus:ring-1 outline-none text-stone-850 px-4 py-3 text-xs resize-none leading-relaxed transition-all duration-200`}
                         placeholder="House Number, Street Name, Landmark, City, State, Pin Code"
                       />
@@ -441,7 +460,7 @@ export default function Navigation() {
                     <div className="w-20 h-20 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shadow-inner">
                       <CheckCircle2 className="h-10 w-10 text-emerald-600" />
                     </div>
-                    
+
                     <div className="space-y-2">
                       <h3 className="font-serif text-lg font-bold text-stone-900 uppercase tracking-wider">Order Certified</h3>
                       <p className="text-xs text-stone-500 leading-relaxed max-w-xs mx-auto">
@@ -477,10 +496,10 @@ export default function Navigation() {
                   <p className="text-[10px] text-stone-500 leading-normal">
                     Secure double-sealed shipping and certificate seals included.
                   </p>
-                  
+
                   <div className="pt-1">
                     {checkoutStep === "cart" ? (
-                      <Button 
+                      <Button
                         onClick={() => setCheckoutStep("shipping")}
                         className="w-full bg-[#d97706] hover:bg-[#b45309] text-black font-bold uppercase rounded-none tracking-widest text-[10px] py-5 flex items-center justify-center gap-1.5"
                       >
@@ -545,7 +564,7 @@ export default function Navigation() {
                   </SheetDescription>
                 </div>
               </SheetHeader>
-              
+
               <nav className="flex-1 px-6 py-8 flex flex-col space-y-5">
                 {navLinks.map((link) => {
                   const isActive = pathname === link.href;
@@ -554,9 +573,8 @@ export default function Navigation() {
                       key={link.href}
                       href={link.href}
                       onClick={handleLinkClick}
-                      className={`text-xs tracking-widest uppercase font-bold border-b border-stone-50 pb-2 hover:text-[#5c2e91] transition-colors ${
-                        isActive ? "text-[#5c2e91]" : "text-stone-500"
-                      }`}
+                      className={`text-xs tracking-widest uppercase font-bold border-b border-stone-50 pb-2 hover:text-[#5c2e91] transition-colors ${isActive ? "text-[#5c2e91]" : "text-stone-500"
+                        }`}
                     >
                       {link.label}
                     </Link>

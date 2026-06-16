@@ -8,6 +8,7 @@ import { useCart } from "@/components/CartContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Check, CreditCard, Loader2 } from "lucide-react";
+import { api } from "@/lib/api";
 
 export default function ProductsCatalog() {
   const { addToCart } = useCart();
@@ -17,7 +18,7 @@ export default function ProductsCatalog() {
   useEffect(() => {
     async function loadProducts() {
       try {
-        const res = await fetch("/api/products");
+        const res = await api.get("/api/products");
         const data = await res.json();
         if (res.ok && data.success && data.products && data.products.length > 0) {
           const mapped = data.products.map((p: any) => ({
@@ -31,8 +32,6 @@ export default function ProductsCatalog() {
             images: typeof p.images === "string" ? JSON.parse(p.images) : p.images,
           }));
           setProducts(mapped);
-        } else {
-          setProducts(PRODUCTS);
         }
       } catch (err) {
         console.error("Failed to load products from API:", err);
@@ -44,14 +43,16 @@ export default function ProductsCatalog() {
     loadProducts();
   }, []);
 
-  const handleAddToCart = (product: (typeof PRODUCTS)[0]) => {
+  const handleAddToCart = (product: (typeof PRODUCTS)[0], e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
     addToCart({
       id: product.id,
       name: product.name,
       slug: product.slug,
       optionName: product.weight,
       price: product.price,
-      image: product.images[0],
+      image: Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : '',
     });
   };
 
@@ -159,7 +160,7 @@ export default function ProductsCatalog() {
                   {/* Razorpay secured button */}
                   <div className="p-4 bg-white border-t border-stone-100 shrink-0">
                     <Button
-                      onClick={() => handleAddToCart(product)}
+                      onClick={(e) => handleAddToCart(product, e)}
                       className="w-full bg-[#1f6feb] hover:bg-[#1a5cbd] text-white font-bold text-xs uppercase tracking-widest py-5 rounded-none flex flex-col items-center justify-center gap-0.5 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer shadow-md shadow-blue-100"
                     >
                       <span className="flex items-center gap-1.5 leading-none">

@@ -3,59 +3,43 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use App\Models\Order;
 use Illuminate\Support\Facades\Validator;
 
 class OrderController extends Controller
 {
-    public function index(Request $request)
+    public function index(): JsonResponse
     {
-        // 1. Fetch all orders ordered by created_at DESC
         $orders = Order::orderBy('created_at', 'desc')->get();
 
-        return response()->json([
-            'success' => true,
-            'orders' => $orders
+        return $this->success([
+            'orders' => $orders,
         ]);
     }
 
-    public function update(Request $request)
+    public function update(Request $request): JsonResponse
     {
-        // 2. Validate request
         $validator = Validator::make($request->all(), [
-            'id' => 'required_without:orderId|integer',
-            'orderId' => 'required_without:id|integer',
+            'orderId' => 'required|integer',
             'status' => 'required|string|in:paid,shipped,delivered,refunded',
         ]);
 
         if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation error',
-                'errors' => $validator->errors()
-            ], 400);
+            return $this->error('Validation error: ' . $validator->errors()->first(), 400);
         }
 
-        $orderId = $request->input('orderId') ?? $request->input('id');
-        $status = $request->input('status');
-
-        // 3. Find and update order
-        $order = Order::find($orderId);
+        $order = Order::find($request->input('orderId'));
 
         if (!$order) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Order not found'
-            ], 404);
+            return $this->error('Order not found.', 404);
         }
 
-        $order->status = $status;
+        $order->status = $request->input('status');
         $order->save();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Order status updated successfully',
-            'order' => $order
+        return $this->success([
+            'order' => $order,
         ]);
     }
 }

@@ -1,141 +1,119 @@
 <?php
 
+/**
+ * India Kesar
+ *
+ * Built by Eonyx Infotech LLP
+ * @link https://eonyx.io
+ */
+
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Resources\GalleryItemResource;
 use App\Models\GalleryItem;
-use Illuminate\Support\Facades\Validator;
-use Exception;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
+/**
+ * @group Gallery
+ */
 class GalleryController extends Controller
 {
+    // ─── Public ───────────────────────────────────────────────────────────────
+
     /**
-     * Display a listing of the gallery items.
+     * List all gallery items
+     *
+     * @unauthenticated
      */
-    public function index()
+    public function index(): JsonResponse
     {
-        try {
-            $items = GalleryItem::all();
-            return response()->json([
-                'success' => true,
-                'gallery' => $items
-            ]);
-        } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to retrieve gallery items: ' . $e->getMessage()
-            ], 500);
-        }
+        $items = GalleryItem::orderBy('sort_order')->orderBy('created_at')->get();
+
+        return $this->success([
+            'gallery' => GalleryItemResource::collection($items),
+        ]);
     }
 
     /**
-     * Store a newly created gallery item in storage.
+     * Get a single gallery item
+     *
+     * @unauthenticated
      */
-    public function store(Request $request)
+    public function show(GalleryItem $galleryItem): JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'title' => 'required|string|max:255',
-            'category' => 'required|string|max:100', // e.g. Fields, Harvesting, Processing
-            'image' => 'required|string|max:255',
-            'description' => 'required|string',
+        return $this->success([
+            'gallery_item' => new GalleryItemResource($galleryItem),
+        ]);
+    }
+
+    // ─── Admin ────────────────────────────────────────────────────────────────
+
+    /**
+     * Create a gallery item
+     */
+
+    public function store(Request $request): JsonResponse
+    {
+        $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'string', 'max:100'],
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'description' => ['required', 'string'],
+            'sort_order' => ['sometimes', 'integer', 'min:0'],
         ]);
 
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation error',
-                'errors' => $validator->errors()
-            ], 400);
-        }
+        $path = $request->file('image')->store('gallery', 'public');
 
-        try {
-            $item = GalleryItem::create($request->only([
-                'title', 'category', 'image', 'description'
-            ]));
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Gallery item created successfully',
-                'gallery_item' => $item
-            ], 210); // 201 Created
-        } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to create gallery item: ' . $e->getMessage()
-            ], 500);
-        }
-    }
-
-    /**
-     * Update the specified gallery item in storage.
-     */
-    public function update(Request $request, $id)
-    {
-        $item = GalleryItem::find($id);
-        if (!$item) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Gallery item not found'
-            ], 404);
-        }
-
-        $validator = Validator::make($request->all(), [
-            'title' => 'sometimes|required|string|max:255',
-            'category' => 'sometimes|required|string|max:100',
-            'image' => 'sometimes|required|string|max:255',
-            'description' => 'sometimes|required|string',
+        $item = GalleryItem::create([
+            'title' => $request->title,
+            'category' => $request->category,
+            'image' => url('storage/' . $path),
+            'description' => $request->description,
+            'sort_order' => $request->sort_order ?? 0,
         ]);
 
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation error',
-                'errors' => $validator->errors()
-            ], 400);
+        return $this->success(['gallery_item' => new GalleryItemResource($item)], 201);
+    }
+    /**
+     * Update a gallery item
+     */
+    public function update(Request $request, GalleryItem $galleryItem): JsonResponse
+    {
+        $request->validate([
+            'title' => ['sometimes', 'required', 'string', 'max:255'],
+            'category' => ['sometimes', 'required', 'string', 'max:100'],
+            'image' => ['sometimes', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'description' => ['sometimes', 'required', 'string'],
+            'sort_order' => ['sometimes', 'integer', 'min:0'],
+        ]);
+
+        $data = $request->only(['title', 'category', 'description', 'sort_order']);
+
+        if ($request->hasFile('image')) {
+            $oldPath = str_replace(url('storage') . '/', '', $galleryItem->image);
+            Storage::disk('public')->delete($oldPath);
+
+            $path = $request->file('image')->store('gallery', 'public');
+            $data['image'] = url('storage/' . $path);
         }
 
-        try {
-            $item->update($request->only([
-                'title', 'category', 'image', 'description'
-            ]));
+        $galleryItem->update($data);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Gallery item updated successfully',
-                'gallery_item' => $item
-            ]);
-        } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update gallery item: ' . $e->getMessage()
-            ], 500);
-        }
+        return $this->success(['gallery_item' => new GalleryItemResource($galleryItem)]);
     }
 
     /**
-     * Remove the specified gallery item from storage.
+     * Delete a gallery item
      */
-    public function destroy($id)
+    public function destroy(GalleryItem $galleryItem): JsonResponse
     {
-        $item = GalleryItem::find($id);
-        if (!$item) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Gallery item not found'
-            ], 404);
-        }
+        $oldPath = str_replace(url('storage') . '/', '', $galleryItem->image);
+        Storage::disk('public')->delete($oldPath);
 
-        try {
-            $item->delete();
-            return response()->json([
-                'success' => true,
-                'message' => 'Gallery item deleted successfully'
-            ]);
-        } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to delete gallery item: ' . $e->getMessage()
-            ], 500);
-        }
+        $galleryItem->delete();
+
+        return $this->success();
     }
 }

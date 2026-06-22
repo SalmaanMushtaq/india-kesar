@@ -1,0 +1,55 @@
+# Environment files (IMPORTANT)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# Cache
+.cache/
+.temp/
+.tmp/
+
+# Coverage
+coverage/
+
+# Package lock (optional - usually keep it)
+# package-lock.json
+# yarn.lock
+
+# Laravel specific
+/vendor/
+/storage/*.key
+/public/storage
+
+# Uploaded files (if needed)
+uploads/
+
+# Database files
+*.sqlite
+
+# Misc
+*.zip
+*.tar.gz
